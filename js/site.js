@@ -55,12 +55,14 @@
     const dif = Math.round((d - pascoa(d.getUTCFullYear())) / DIA);
     return dif === -47 || dif === -2 || dif === 60;  // terça de carnaval, sexta-feira santa, corpus christi
   }
-  function estado() {
-    const { d, h } = agora(), [abre, fecha] = HORARIO[d.getUTCDay()], am = mais(d, 1);
-    if (feriado(d)) return { aberto: false, texto: 'Hoje é feriado. Confirme o horário pelo WhatsApp' };
+  const VESPERAS = { 1224: 'véspera de Natal', 1231: 'véspera de Ano-Novo' };
+  const especial = d => feriado(d) ? 'feriado' : VESPERAS[(d.getUTCMonth() + 1) * 100 + d.getUTCDate()];    // dia em que o horário pode mudar: o site não promete, manda confirmar
+  function estado() {                               // capa: a mesma notícia em uma linha só, porque duas passariam por cima da nuvem
+    const { d, h } = agora(), [abre, fecha] = HORARIO[d.getUTCDay()], hoje = especial(d), prox = especial(mais(d, 1));
+    if (hoje && h < fecha) return { aberto: false, texto: `Hoje é ${hoje}. Confirme o horário pelo WhatsApp`, capa: `${hoje[0].toUpperCase()}${hoje.slice(1)}: confirme o horário` };
     if (h >= abre && h < fecha) return { aberto: true, texto: fecha - h <= 1 ? `Aberto agora, mas fecha às ${fecha}h` : `Aberto agora, até as ${fecha}h` };
     if (h < abre && abre < fecha) return { aberto: false, texto: `Fechado agora. Abre hoje às ${abre}h` };
-    if (feriado(am)) return { aberto: false, texto: 'Fechado agora. Amanhã é feriado, confirme pelo WhatsApp' };
+    if (prox) return { aberto: false, texto: `Fechado agora. Amanhã é ${prox}, confirme pelo WhatsApp`, capa: `Fechado. Amanhã é ${prox}` };
     let i = 1; while (i < 7 && HORARIO[mais(d, i).getUTCDay()][0] >= HORARIO[mais(d, i).getUTCDay()][1]) i++;
     const dia = mais(d, i).getUTCDay(); return { aberto: false, texto: `Fechado agora. Abre ${i === 1 ? 'amanhã' : SEMANA[dia]} às ${HORARIO[dia][0]}h` };
   }
@@ -75,7 +77,7 @@
   let visto = '';                                   // dia e hora que a página está mostrando
   function relogio() {
     const e = estado(), { d, h } = agora(), ja = visto; visto = `${+d} ${Math.floor(h)}`;
-    $$('[data-estado]').forEach(p => { p.textContent = e.texto; p.classList.toggle('aberto', e.aberto); });
+    $$('[data-estado]').forEach(p => { p.textContent = e.capa || e.texto; p.classList.toggle('aberto', e.aberto); p.classList.toggle('aviso', !!e.capa); });
     $$('[data-estado-longo]').forEach(p => { p.textContent = `${e.texto}.`; });
     $$('li', regua).forEach(li => {
       const hoje = +li.dataset.d === d.getUTCDay(); li.classList.toggle('hoje', hoje);
@@ -344,10 +346,10 @@
       $$('label,p', dias).forEach(e => e.remove());
       lista.forEach((x, i) => {
         const l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span'); r.type = 'radio'; r.name = 'dia'; r.value = i; r.disabled = !vagas(i).length;
-        r.setAttribute('aria-label', `${i === 0 ? 'hoje, ' : i === 1 ? 'amanhã, ' : ''}${SEMANA[x.getUTCDay()]}, ${x.getUTCDate()} de ${MES[x.getUTCMonth()]}${feriado(x) ? ', feriado' : ''}`);
-        s.innerHTML = `<small>${i === 0 ? 'hoje' : i === 1 ? 'amanhã' : SEM[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><small>${feriado(x) ? 'feriado' : MES[x.getUTCMonth()].slice(0, 3)}</small>`; l.append(r, s); dias.append(l);
+        r.setAttribute('aria-label', `${i === 0 ? 'hoje, ' : i === 1 ? 'amanhã, ' : ''}${SEMANA[x.getUTCDay()]}, ${x.getUTCDate()} de ${MES[x.getUTCMonth()]}${especial(x) ? `, ${especial(x)}` : ''}`);
+        s.innerHTML = `<small>${i === 0 ? 'hoje' : i === 1 ? 'amanhã' : SEM[x.getUTCDay()]}</small><b>${x.getUTCDate()}</b><small>${especial(x) ? especial(x).split(' ')[0] : MES[x.getUTCMonth()].slice(0, 3)}</small>`; l.append(r, s); dias.append(l);
       });
-      const p = document.createElement('p'); p.className = 'aviso-dia'; p.hidden = true; p.textContent = 'É feriado: o horário pode mudar. A Pleno confirma no WhatsApp.'; dias.append(p);
+      const p = document.createElement('p'); p.className = 'aviso-dia'; p.hidden = true; dias.append(p);
       const livre = $$('input', dias).find(r => !r.disabled); if (livre) livre.checked = true;
     }
     let hora = 19;                                   // preferência: guardada ao trocar de dia
@@ -355,7 +357,7 @@
       const i = +v('dia') || 0, vs = vagas(i); $$('label', horas).forEach(e => e.remove());
       const perto = vs.includes(hora) ? hora : vs.reduce((m, k) => Math.abs(k - hora) < Math.abs(m - hora) ? k : m, vs[0]);
       vs.forEach(k => { const l = document.createElement('label'); l.innerHTML = `<input type="radio" name="hora" value="${k}"${k === perto ? ' checked' : ''}><span>${k}h</span>`; horas.append(l); });
-      $('.aviso-dia', dias).hidden = !feriado(lista[i]);
+      const nome = especial(lista[i]), aviso = $('.aviso-dia', dias); aviso.hidden = !nome; aviso.textContent = nome ? `É ${nome}: o horário pode mudar. A Pleno confirma no WhatsApp.` : '';
     }
     function escreve() {
       const t = v('tipo'), nome = v('nome').trim(); let s;

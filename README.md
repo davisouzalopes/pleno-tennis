@@ -23,7 +23,7 @@ e acesse `http://localhost:8000`.
 | Torneios | `index.html`, seção `eventos` |
 | Fotos | `img/fotos/` (vertical, proporção 2:3) e a lista `fotos` no `index.html` |
 | Cores | `css/site.css`, bloco `:root` no começo |
-| Feriados | `js/site.js`, `FIXOS` (mês e dia juntos: 1225 = 25/12). Os móveis são calculados pela Páscoa |
+| Feriados e vésperas | `js/site.js`, `FIXOS` e `VESPERAS` (mês e dia juntos: 1225 = 25/12). Os móveis são calculados pela Páscoa. Nesses dias o site pede para confirmar o horário |
 
 ## No ar
 
@@ -45,7 +45,7 @@ Cadastre o endereço no Perfil da Empresa no Google e na bio do Instagram.
 
 ## O que se atualiza sozinho
 
-"Aberto agora", o dia marcado na régua de horários, os próximos 7 dias da agenda, os horários que ainda dão tempo hoje e os feriados nacionais. Vale a hora de Ibirité, mesmo que a pessoa abra o site de outro fuso ou deixe a aba aberta de um dia para o outro.
+"Aberto agora", o dia marcado na régua de horários, os próximos 7 dias da agenda, os horários que ainda dão tempo hoje, os feriados nacionais e as vésperas de Natal e Ano-Novo. Vale a hora de Ibirité, mesmo que a pessoa abra o site de outro fuso ou deixe a aba aberta de um dia para o outro.
 
 ## Como o site se adapta
 

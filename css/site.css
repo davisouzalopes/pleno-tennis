@@ -203,7 +203,7 @@ p { text-wrap: pretty; }
   .abre { --larg: min(100vw - 2 * var(--m), 620px); align-self: start; }
   .abre__txt { margin: 14px 0 16px; }
   .abre .bt { flex: 1 1 0; padding: 10px 12px; min-height: 50px; white-space: nowrap; }
-  .estado { margin-top: 14px; }
+  .estado { margin-top: 14px; } .estado.aviso { font-stretch: 80%; transition-property: none; }     /* feriado e véspera: cabe em uma linha até em 320 px */
   .partida .pontos { top: calc(env(safe-area-inset-top) + 96px); right: var(--m); width: auto; }
   .partida .ponto { transform: none; }
   .partida .desculpa, .partida .resposta { align-self: start; }
